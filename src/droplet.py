@@ -26,6 +26,7 @@ class Droplet:
         V:float, 
         S:float,
         a: float,
+        theta: float,
         d_type: str = "pendant",
         adimensional:bool = True
     ):
@@ -34,6 +35,7 @@ class Droplet:
         self.V = V
         self.S = S
         self.a = a
+        self.theta = theta
         self.d_type = d_type
         self.adimensional = adimensional
         if d_type not in ("pendant", "sessile"):
@@ -198,16 +200,29 @@ def initialize_droplet(
 
 def find_args_intersection(result: Result, stop_val: float, d_type: str = "pendant") -> list:
     '''
-    Find the arguments of the result such that it has the same radius as a.
-    The returned argument i is such that u[j, i] <= stop_val <= u[j,i+1], j= 0 or 2
+    Find the arguments of the result such that it reaches stop_val (r = stop_val for pendant,
+    theta = stop_val for sessile), including both transversal crossings and tangent local extrema.
     '''
-    tmp: np.ndarray
-    if d_type == "pendant":
-        tmp = np.vstack([result.u[0,:-1], result.u[0,1:]])
-    else: #Sessile drop
-        tmp = np.vstack([result.u[2,:-1], result.u[2,1:]])
-    args = np.argwhere(((tmp[0,:] <= stop_val) & (tmp[1,:] > stop_val)) | ((tmp[0,:] >= stop_val) & (tmp[1,:] < stop_val)) | (tmp[0,:] == stop_val) & (tmp[1,:] == stop_val))
-    return list(itertools.chain.from_iterable(args))
+    y = result.u[0, :] if d_type == "pendant" else result.u[2, :]
+    if len(y) < 2:
+        return []
+
+    # 1. Transversal crossings (upward and downward)
+    cross_up = (y[:-1] < stop_val) & (y[1:] >= stop_val)
+    cross_down = (y[:-1] > stop_val) & (y[1:] <= stop_val)
+    cross_indices = set(np.flatnonzero(cross_up | cross_down).tolist())
+
+    # 2. Local extrema tangent to stop_val (e.g., B=0, A=2 hemisphere at s=pi/2)
+    if len(y) >= 3:
+        is_local_max = (y[1:-1] >= y[:-2]) & (y[1:-1] > y[2:])
+        is_local_min = (y[1:-1] <= y[:-2]) & (y[1:-1] < y[2:])
+        near_stop = np.abs(y[1:-1] - stop_val) <= 1.0e-4
+        tangent_indices = np.flatnonzero((is_local_max | is_local_min) & near_stop) + 1
+        for idx in tangent_indices.tolist():
+            if (idx - 1 not in cross_indices) and (idx not in cross_indices):
+                cross_indices.add(idx)
+
+    return sorted(cross_indices)
 
 
 def find_droplets(
@@ -234,8 +249,10 @@ def find_droplets(
     for arg in args:
         r = result.u[0,:arg]
         z = result.u[1,:arg]
+        theta = result.u[2, arg]
         V = result.u[3, arg]
         S = result.u[4, arg]
+        
         if arg < len(result.u[0,:]) - 1:
             u_arg = result.u[:, arg]
             u_rarg = result.u[:, arg+1]
@@ -249,9 +266,10 @@ def find_droplets(
                 u_interpol = xi * u_arg + (1.0 - xi) * u_rarg
                 r = np.hstack([r, u_interpol[0]])
                 z = np.hstack([z, u_interpol[1]])
+                theta = u_interpol[2]
                 V = u_interpol[3]
                 S = u_interpol[4]
-                d = Droplet(r, z, V, S, a, d_type)
+                d = Droplet(r, z, V, S, a,theta, d_type)
                 droplets.append(d)
         else: print("Run with bigger max_s. Intersection on the edge of the solution vector")
     return droplets
@@ -297,10 +315,11 @@ def shooting(
     stop_val:float = 1.0,
     tol: float = 1.0e-10,
     max_iter: int = 100,
-    d_type: str = "pendant"
+    d_type: str = "pendant",
+    max_s: float = 5.0 * np.pi
 ) -> float:
     def volume(A: float) -> float:
-        droplets = find_droplets(A, B, a, np.pi * 5.0, 0.001, stop_val, d_type)
+        droplets = find_droplets(A, B, a, max_s, 0.001, stop_val, d_type)
 
         if not droplets:
             raise RuntimeError(f"No droplet found for A={A}")
@@ -336,7 +355,11 @@ def shooting(
 
         A0, V0 = A1, V1
         A1 = max(A_next, 1e-5)
-        V1 = volume(A1)
+        try:
+            V1 = volume(A1)
+        except:
+            A1 = A0 + 0.1
+            V1 = volume(A1)
 
     raise RuntimeError(
         f"Shooting method did not converge after {max_iter} iterations."

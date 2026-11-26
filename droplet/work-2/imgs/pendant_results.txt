@@ -1,0 +1,35 @@
+========================================================================
+TRABALHO 2 - PARTE I: GOTA PENDENTE PELAS EDOs
+Parâmetros adotados: g = 9.81 m/s², rho = 998.0 kg/m³, gamma = 0.072 N/m
+Comprimento capilar: lc = 2.7119 mm
+========================================================================
+
+----------------------------------------------------------------------
+Caso: a = 1.0 mm (a = 1.0 mm, B = 1.359775e-01)
+----------------------------------------------------------------------
+• Volume Máximo (V*):
+  - Adimensional: V* = 35.0713260547
+• Parâmetros no Volume Máximo:
+  - Curvatura no ápice: A* = 1.2015350958
+  - Altura da gota:     d* = 5.35344 (adimensional)
+  - Ângulono no bocal:  theta_L = 1.4789975731436384
+• Comparação com a Lei de Tate:
+  - V_Tate (adimensional): 46.20754
+  - Razão V* / V_Tate:     0.75900 (75.90%)
+  - Diferença relativa:    24.10042% menor que a Lei de Tate
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+Caso: a = 0.1 mm (a = 0.1 mm, B = 1.359775e-03)
+----------------------------------------------------------------------
+• Volume Máximo (V*):
+  - Adimensional: V* = 4210.6627108377
+• Parâmetros no Volume Máximo:
+  - Curvatura no ápice: A* = 0.2091128584
+  - Altura da gota:     d* = 23.24465 (adimensional)
+  - Ângulono no bocal:  theta_L = 1.5762907876745207
+• Comparação com a Lei de Tate:
+  - V_Tate (adimensional): 4620.75366
+  - Razão V* / V_Tate:     0.91125 (91.13%)
+  - Diferença relativa:    8.87498% menor que a Lei de Tate
+----------------------------------------------------------------------

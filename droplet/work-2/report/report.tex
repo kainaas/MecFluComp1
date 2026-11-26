@@ -1,0 +1,170 @@
+\documentclass[
+	12pt,				% tamanho da fonte
+	oneside,			% para impressão apenas no recto. Oposto a twoside
+	a4paper,			% tamanho do papel. 
+	]{article}
+
+\usepackage[english, brazilian]{babel}		% Language-specific settings
+\usepackage{indentfirst}		% Indenta o primeiro parágrafo de cada seção.
+\usepackage{nomencl} 			% Lista de símbolos
+\usepackage{color}				% Controle das cores
+\usepackage{graphicx}			% Inclusão de gráficos
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{microtype} 			% para melhorias de justificação
+\usepackage[
+	top=3cm,
+	bottom=2cm,
+	left=3cm,
+	right=2cm
+]{geometry}
+\usepackage{setspace}
+\usepackage{csquotes}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{placeins}
+\usepackage{hyperref}
+\usepackage[backend=biber, style=numeric]{biblatex}
+
+\graphicspath{{../imgs}}
+
+\author{Kainã Alves Tureso - 15466391}
+\date{\today}
+\title{Estudo da forma de gotas pendentes e apoiadas}
+
+
+
+
+
+\begin{document}
+    \maketitle    
+    \tableofcontents
+    \break
+
+
+
+\section{Introdução}
+Uma gota pendurada na ponta de uma agulha assume a forma que equilibra a tensão superficial, que tende a reduzir a área da interface, e a gravidade, que puxa o líquido para baixo. Essa forma é tão sensível às propriedades do líquido que a sua medição é a base da tensiometria de gota pendente, uma das técnicas mais usadas para determinar a tensão superficial: fotografa-se a gota e ajusta-se a tensão superficial até que o perfil teórico coincida com o observado.
+
+Nesse relatório, o problema de encontrar o formato de gotas pendentes foi resolvido utilizando duas modelagens diferente. A primeira consiste em transformar o problema em uma Equação Diferencial Ordinária (EDO) e resolvê-la utilizando algum método de integração de Problemas de Valor Inicial (PVI). A segunda formula, com bases físicas, um problema de otimização que retorna o formato da gota. A gota apoiada foi resolvida apenas utilizando a modelagem de EDOs.
+
+
+\section{Parâmetros utilizados}
+A tabela \ref{tab:parametros_propriedades} mostra os parâmetros utilizados nesse estudo.
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Parâmetro / Propriedade} & \textbf{Símbolo} & \textbf{Valor Adotado} \\
+        \hline
+        Aceleração da gravidade & $g$ & $9{,}81\ \text{m/s}^2$ \\
+        Densidade da água ($20\,^\circ\text{C}$) & $\rho_\ell$ & $998\ \text{kg/m}^3$ \\
+        Tensão superficial água-ar ($20\,^\circ\text{C}$) & $\gamma$ & $0{,}072\ \text{N/m}$ \\
+        Diferença de densidades & $\Delta\rho = \rho_\ell - \rho_g$ & $\Delta\rho \approx \rho_\ell\ (\rho_g \ll \rho_\ell)$ \\
+        Raio da agulha (gota pendente) & $a$ & $0{,}1\ \text{mm}$ e $1\ \text{mm}$ \\
+        Ângulo de contato (gota apoiada) & $\theta_c$ & $60^\circ$ e $120^\circ$ \\
+        \hline
+    \end{tabular}
+    \caption{Parâmetros e propriedades adotados.}
+    \label{tab:parametros_propriedades}
+\end{table}
+
+
+
+\section{Consistência dos códigos}
+
+Para testar a consistência dos códigos, foi utilizado um caso em que consideramos a gravidade como nula, o que reflete em um número de Bond ($B = \frac{\Delta \rho g L^2}{\gamma}$, $L$ o comprimento característico) nulo. Nesse caso, podemos calcular a solução analítica, que é exatamente uma esfera. Se pedirmos também que o ângulo de contato com o bocal/superfície apoiada seja $\theta_L = \frac{\pi}{2}$, então a gota resultante é metade da esfera, logo tem volume $\frac{2 \pi}{3}$, se considerarmos a adimensionalização no espaço com relação a $L$.
+
+Note que a gota satisfaz o balanço de forças:
+\[
+	\frac{VB}{2\pi} = \sin(\theta_L) - \frac{A - Bd}{2}
+\]
+em que $d$ é a altura da gota e $A$ é o parâmetro adimensional relacionado com a pressão no ápice da gota. Substituindo valores, vemos que $A = 2$ e, com esse parâmetro definido, podemos aplicar a formulação de EDO verificar a corretude da implementação. Os resultados da tabela \ref{tab:teste_erros} foram obtidos usando o códico \texttt{consistency.py} que utiliza $s_{max} = \pi$ e $ds = 0.001$, que são os valores máximos e o passo de comprimento de arco respectivamente. Além disso, em todos os PVIs desse relatório, foi utilizado o método Runge-Kutta 4 clássico (RK4), um método explícito de ordem $O(h^4)$.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{lccc}
+		\hline
+		\textbf{Parâmetro} & \textbf{Esperado} & \textbf{Erro (pendente)} & \textbf{Erro (apoiada)}\\
+		\hline
+		Altura & 1.0 &  1.743e-4 & 1.6e-11\\
+		Volume & 2.094395102393 & 5.475e-04 & 1.512e-10 \\
+		Diferença balanço de forças & 0.000 & 0.000 &0.000 \\
+		\hline
+	\end{tabular}
+	\caption{Erro nos parâmetros do caso teste}
+	\label{tab:teste_erros}
+\end{table}
+
+A comparação pode ser feita também qualitativamente pelas figuras \ref{fig:consistency_pendant} e \ref{fig:consistency_sessile}. É visível que o tracejado do círculo está em cima da solução encontrada pelo integrador.
+
+\begin{figure}[!h]
+        \centering
+        \begin{subfigure}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth]{consistency_pendant.png}
+            \caption{Comparação entre a gota pendente calculada com $B = 0$ e a esfera}
+			\label{fig:consistency_pendant}
+        \end{subfigure}
+        \quad
+        \begin{subfigure}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth]{consistency_sessile.png}
+            \caption{Comparação entre a gota apoiada calculada com $B = 0$ e a esfera}
+			\label{fig:consistency_sessile}
+        \end{subfigure}
+		\caption{}
+\end{figure}
+
+
+\section{Gota pendente por EDO}
+
+Para esta seção, foi utilizado o código \texttt{pendant\_work.py}.
+
+Para encontrar a gota de volume máximo, podemos primeiro analisar o diagrama de pressão x volume, visto nas figuras \ref{fig:AxV_pendant_1.0mm} e \ref{fig:AxV_pendant_0.1mm}. Ambos os gráficos foram gerados com 500 pontos de A espaçados igualmentes no intervalo $[0.15; 3]$. Para o caso com bocal com raio de $1mm$, foi usado um passo de $ds = 0.002$ e $max_s = 4\pi$. Para o com raio $0.1mm$, foi usado $ds = 0.0001$ e $max_s = 12\pi$ (valores menores de $max_s$ não alcançavam gotas com volumes grandes). 
+
+\begin{figure}[!h]
+        \centering
+        \begin{subfigure}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth]{pendant_VxA_1mm.png}
+            \caption{Diagrama de pressão x volume para bocal com raio $1.0mm$}
+			\label{fig:AxV_pendant_1.0mm}
+        \end{subfigure}
+        \quad
+        \begin{subfigure}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth]{pendant_VxA_0.1mm.png}
+            \caption{Diagrama de pressão x volume para bocal com raio $0.1mm$}
+			\label{fig:AxV_pendant_0.1mm}
+        \end{subfigure}
+\end{figure}
+
+Podemos ver que, próximo ao pico de volume, podemos considerar $V$ como uma função de $A$ localmente, com um único máximo. Além disso, existe um intervalo de valores de $A$ tal que apenas esses valores próximos são encontrados pelo procedimento de resolver o PVI. Com isso, é possível realizar uma busca ternária para encontrar quem é esse máximo, com precisão arbitrátria e consequentemente as gotas de volume máximo, assim como suas características, explicitadas na tabela \ref{tab:V*}. Os parâmetros utilizados para o cálculo foram os mesmos dos utilizados para fazer o diagrama VxA.
+
+
+\begin{table}
+	\centering
+	\begin{tabular}{lcc}
+		\hline
+		\textbf{Parâmetros de $V^*$} & \textbf{1.0mm} & \textbf{0.1mm}\\
+		\hline
+		$V^*$ & 35.0713260547 & 4210.6627108377\\
+		$A^*$ & 1.2015350958  & 0.2091128584 \\
+		$d^*$ & 5.35344 & 23.24465\\
+		$\theta_L$ & 1.4789975731 & 1.5762907877\\
+		\hline
+	\end{tabular}
+	\caption{Parâmetros das gotas de volume máximo}
+	\label{tab:V*}
+\end{table}
+
+A lei de Tate fornece uma estimativa do volume máximo de uma gota, assumindo que a força peso da gota é igual a tensão superficial máxima no bocal, situação que ocorre quando $\theta_L = 90^\circ$. Com isso, a lei de Tate nos dá a seguinte equação para o volume máximo adimensional:
+\begin{equation}
+	V^*_{Tate} = \frac{2\pi}{B}
+\end{equation}
+Aplicando essa fórmula para os raios que estão sendo estudados, obtemos:
+\begin{itemize}
+	\item $1mm$: $V^*_{Tate} = 46.20754$
+	\item $0.1mm$: $V^*_{Tate} = 4620.75366$
+\end{itemize}
+\end{document}
