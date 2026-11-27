@@ -34,8 +34,8 @@ Volume Máximo da Parte I: V* = 35.07136 (V*/3 = 11.69045, 2V*/3 = 23.38091)
 ------------------------------------------------------------------------------
 LIMITE DE CONVERGÊNCIA DA OTIMIZAÇÃO (ESTABILIDADE):
 • Volume Máximo Teórico das EDOs (Parte I): V* = 35.07136
-• Último volume estável convergido (Minimização): V_conv = 35.00000
-• Diferença percentual: 0.20%
+• Último volume estável convergido (Minimização): V_conv = 35.25000
+• Diferença percentual: 0.51%
 ------------------------------------------------------------------------------
 
 ------------------------------------------------------------------------------

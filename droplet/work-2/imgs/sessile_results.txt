@@ -7,47 +7,28 @@ Escala de adimensionalização: a = lc  ==>  B = 1.0
 
 ------------------------------------------------------------------------------
 ÂNGULO DE CONTATO: theta_c = 60.0° (1.0472 rad)
-Limite de poça infinita (gota grande): h_inf = 1.0000 lc = 2.7119 mm
+Limite de poça infinita (gota grande): h_inf = 1.0000
 ------------------------------------------------------------------------------
 
-     A |  R (adim)    R (mm) | R_peq (adim) |  h (adim)    h (mm) | h_peq (adim) |  V (adim)   V (mm³)
-------------------------------------------------------------------------------------------------------
-  4.00 |    0.4219    1.1440 |       0.4330 |    0.2390    0.6482 |       0.2500 |    0.0745    1.4856
-  1.50 |    1.0023    2.7181 |       1.1547 |    0.5251    1.4240 |       0.6667 |    0.9374   18.6944
-  0.60 |    1.8526    5.0240 |       2.8868 |    0.8121    2.2023 |       1.6667 |    5.1447  102.6035
-  0.15 |    3.3544    9.0966 |      11.5470 |    1.0274    2.7861 |       6.6667 |   23.3670  466.0177
+     A |  R (adim) | R_peq (adim) |  h (adim) | h_peq (adim) | V (adim)
+-----------------------------------------------------------------------
+100.00 |    0.0173 |       0.0173 |    0.0100 |       0.0100 |    0.0000
+  4.00 |    0.4219 |       0.4330 |    0.2390 |       0.2500 |    0.0745
+  1.50 |    1.0023 |       1.1547 |    0.5251 |       0.6667 |    0.9374
+  0.60 |    1.8526 |       2.8868 |    0.8121 |       1.6667 |    5.1447
+  0.15 |    3.3544 |      11.5470 |    1.0274 |       6.6667 |   23.3670
+  0.01 |    6.3055 |     173.2051 |    1.0728 |     100.0000 |  100.9458
 
 ------------------------------------------------------------------------------
 ÂNGULO DE CONTATO: theta_c = 120.0° (2.0944 rad)
-Limite de poça infinita (gota grande): h_inf = 1.7321 lc = 4.6971 mm
+Limite de poça infinita (gota grande): h_inf = 1.7321
 ------------------------------------------------------------------------------
 
-     A |  R (adim)    R (mm) | R_peq (adim) |  h (adim)    h (mm) | h_peq (adim) |  V (adim)   V (mm³)
-------------------------------------------------------------------------------------------------------
-  4.00 |    0.4288    1.1628 |       0.4330 |    0.6585    1.7857 |       0.7500 |    0.3576    7.1325
-  1.50 |    1.0306    2.7949 |       1.1547 |    1.2023    3.2603 |       2.0000 |    3.4092   67.9920
-  0.60 |    1.8933    5.1344 |       2.8868 |    1.5791    4.2822 |       5.0000 |   14.2369  283.9315
-  0.15 |    3.3965    9.2109 |      11.5470 |    1.8036    4.8911 |      20.0000 |   52.3214 1043.4681
-
-==============================================================================
-OBSERVAÇÕES E DISCUSSÃO DOS LIMITES FÍSICOS:
-1. Limite de Gota Pequena (A >> 1, ex: A = 4.0):
-   A gravidade é desprezível frente à capilaridade. A gota comporta-se como
-   uma calota esférica de raio R_0 = 2/A, com:
-   R = (2/A) * sin(theta_c),   h = (2/A) * (1 - cos(theta_c)).
-   Os valores numéricos de R e h convergem diretamente para essa fórmula analítica.
-
-2. Limite de Gota Grande (A << 1, ex: A = 0.15):
-   A gota espalha-se radialmente sob a ação do peso (formando uma poça).
-   A curvatura no ápice tende a zero e a altura da poça atinge a cota assintótica:
-   h_inf = 2 * sin(theta_c / 2),
-   comprovada numericamente nos gráficos (h se aproxima da linha tracejada h_inf).
-
-3. Inexistência de Volume Máximo na Gota Apoiada:
-   Diferentemente da gota pendente (onde a gravidade atua puxando o líquido para
-   baixo contra a linha de contato da agulha, causando estrangulamento e quebra),
-   na gota apoiada o substrato sólido horizontal fornece suporte mecânico contínuo.
-   Conforme o volume aumenta indefinidamente, a gota simplesmente espalha-se em
-   uma poça cada vez mais larga (R -> inf) com espessura constante assintótica h_inf,
-   sem nunca perder o equilíbrio estático.
-==============================================================================
+     A |  R (adim) | R_peq (adim) |  h (adim) | h_peq (adim) | V (adim)
+-----------------------------------------------------------------------
+100.00 |    0.0173 |       0.0173 |    0.0300 |       0.0300 |    0.0000
+  4.00 |    0.4288 |       0.4330 |    0.6585 |       0.7500 |    0.3576
+  1.50 |    1.0306 |       1.1547 |    1.2023 |       2.0000 |    3.4092
+  0.60 |    1.8933 |       2.8868 |    1.5791 |       5.0000 |   14.2369
+  0.15 |    3.3965 |      11.5470 |    1.8036 |      20.0000 |   52.3214
+  0.01 |    6.3453 |     173.2051 |    1.8339 |     300.0000 |  198.7068

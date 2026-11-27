@@ -56,6 +56,8 @@ Nesse relatório, o problema de encontrar o formato de gotas pendentes foi resol
 A tabela \ref{tab:parametros_propriedades} mostra os parâmetros utilizados nesse estudo.
 \begin{table}[h!]
     \centering
+	\caption{Parâmetros e propriedades adotados.}
+    \label{tab:parametros_propriedades}
     \begin{tabular}{lcc}
         \hline
         \textbf{Parâmetro / Propriedade} & \textbf{Símbolo} & \textbf{Valor Adotado} \\
@@ -68,8 +70,7 @@ A tabela \ref{tab:parametros_propriedades} mostra os parâmetros utilizados ness
         Ângulo de contato (gota apoiada) & $\theta_c$ & $60^\circ$ e $120^\circ$ \\
         \hline
     \end{tabular}
-    \caption{Parâmetros e propriedades adotados.}
-    \label{tab:parametros_propriedades}
+    
 \end{table}
 
 
@@ -79,13 +80,16 @@ A tabela \ref{tab:parametros_propriedades} mostra os parâmetros utilizados ness
 Para testar a consistência dos códigos, foi utilizado um caso em que consideramos a gravidade como nula, o que reflete em um número de Bond ($B = \frac{\Delta \rho g L^2}{\gamma}$, $L$ o comprimento característico) nulo. Nesse caso, podemos calcular a solução analítica, que é exatamente uma esfera. Se pedirmos também que o ângulo de contato com o bocal/superfície apoiada seja $\theta_L = \frac{\pi}{2}$, então a gota resultante é metade da esfera, logo tem volume $\frac{2 \pi}{3}$, se considerarmos a adimensionalização no espaço com relação a $L$.
 
 Note que a gota satisfaz o balanço de forças:
-\[
+\begin{equation}
 	\frac{VB}{2\pi} = \sin(\theta_L) - \frac{A - Bd}{2}
-\]
+	\label{eq:forces}
+\end{equation}
 em que $d$ é a altura da gota e $A$ é o parâmetro adimensional relacionado com a pressão no ápice da gota. Substituindo valores, vemos que $A = 2$ e, com esse parâmetro definido, podemos aplicar a formulação de EDO verificar a corretude da implementação. Os resultados da tabela \ref{tab:teste_erros} foram obtidos usando o códico \texttt{consistency.py} que utiliza $s_{max} = \pi$ e $ds = 0.001$, que são os valores máximos e o passo de comprimento de arco respectivamente. Além disso, em todos os PVIs desse relatório, foi utilizado o método Runge-Kutta 4 clássico (RK4), um método explícito de ordem $O(h^4)$.
 
 \begin{table}[H]
 	\centering
+	\caption{Erro nos parâmetros do caso teste}
+	\label{tab:teste_erros}
 	\begin{tabular}{lccc}
 		\hline
 		\textbf{Parâmetro} & \textbf{Esperado} & \textbf{Erro (pendente)} & \textbf{Erro (apoiada)}\\
@@ -95,8 +99,7 @@ em que $d$ é a altura da gota e $A$ é o parâmetro adimensional relacionado co
 		Diferença balanço de forças & 0.000 & 0.000 &0.000 \\
 		\hline
 	\end{tabular}
-	\caption{Erro nos parâmetros do caso teste}
-	\label{tab:teste_erros}
+	
 \end{table}
 
 A comparação pode ser feita também qualitativamente pelas figuras \ref{fig:consistency_pendant} e \ref{fig:consistency_sessile}. É visível que o tracejado do círculo está em cima da solução encontrada pelo integrador.
@@ -118,11 +121,17 @@ A comparação pode ser feita também qualitativamente pelas figuras \ref{fig:co
 \end{figure}
 
 
+
+
 \section{Gota pendente por EDO}
+Para esta seção, foi utilizado o código \texttt{pendant\_work.py}, gerado por inteligência artificial, baseado no arquivo escrito manualmente \texttt{pendant.py}.
 
-Para esta seção, foi utilizado o código \texttt{pendant\_work.py}.
+Para o caso com bocal com raio de $1mm$, foi usado um passo de $ds = 0.002$ e $max_s = 4\pi$ para todos os procedimentos dessa seção. Para o com raio $0.1mm$, foi usado $ds = 0.0001$, $max_s = 12\pi$ (valores menores de $max_s$ não alcançavam gotas com volumes grandes) e tolerância de $10^{-10}$ para o método de shooting. 
 
-Para encontrar a gota de volume máximo, podemos primeiro analisar o diagrama de pressão x volume, visto nas figuras \ref{fig:AxV_pendant_1.0mm} e \ref{fig:AxV_pendant_0.1mm}. Ambos os gráficos foram gerados com 500 pontos de A espaçados igualmentes no intervalo $[0.15; 3]$. Para o caso com bocal com raio de $1mm$, foi usado um passo de $ds = 0.002$ e $max_s = 4\pi$. Para o com raio $0.1mm$, foi usado $ds = 0.0001$ e $max_s = 12\pi$ (valores menores de $max_s$ não alcançavam gotas com volumes grandes). 
+\subsection{Gota de maior volume}
+\label{sec:big_V}
+
+Para encontrar a gota de volume máximo, podemos primeiro analisar o diagrama de pressão x volume, visto nas figuras \ref{fig:AxV_pendant_1.0mm} e \ref{fig:AxV_pendant_0.1mm}. Ambos os gráficos foram gerados com 500 pontos de A espaçados igualmentes no intervalo $[0.15; 3]$.
 
 \begin{figure}[!h]
         \centering
@@ -144,6 +153,8 @@ Podemos ver que, próximo ao pico de volume, podemos considerar $V$ como uma fun
 
 \begin{table}
 	\centering
+	\caption{Parâmetros das gotas de volume máximo}
+	\label{tab:V*}
 	\begin{tabular}{lcc}
 		\hline
 		\textbf{Parâmetros de $V^*$} & \textbf{1.0mm} & \textbf{0.1mm}\\
@@ -154,17 +165,305 @@ Podemos ver que, próximo ao pico de volume, podemos considerar $V$ como uma fun
 		$\theta_L$ & 1.4789975731 & 1.5762907877\\
 		\hline
 	\end{tabular}
-	\caption{Parâmetros das gotas de volume máximo}
-	\label{tab:V*}
+	
 \end{table}
 
-A lei de Tate fornece uma estimativa do volume máximo de uma gota, assumindo que a força peso da gota é igual a tensão superficial máxima no bocal, situação que ocorre quando $\theta_L = 90^\circ$. Com isso, a lei de Tate nos dá a seguinte equação para o volume máximo adimensional:
+A lei de Tate fornece uma estimativa do volume máximo de uma gota, assumindo que a força peso da gota é igual a tensão superficial máxima no bocal, situação que ocorre quando $\theta_L = 90^\circ = \frac{\pi}{2} \text{ } rad \approx 1.5707963268 \text{ } rad$. Com isso, a lei de Tate nos dá a seguinte equação para o volume máximo adimensional:
 \begin{equation}
 	V^*_{Tate} = \frac{2\pi}{B}
 \end{equation}
 Aplicando essa fórmula para os raios que estão sendo estudados, obtemos:
-\begin{itemize}
-	\item $1mm$: $V^*_{Tate} = 46.20754$
-	\item $0.1mm$: $V^*_{Tate} = 4620.75366$
-\end{itemize}
+\begin{table}
+	\centering
+	\caption{Comparação dos volumes máximos encontrados com relação à lei de Tate}
+	\label{tab:Tate}
+	\begin{tabular}{lccc}
+		\hline
+		\textbf{Raio do bocal} & \textbf{$V^*$ calculado} & \textbf{$V^*$ lei de Tate} & \textbf{$V^* / V^*_{Tate}$} \\
+		\hline
+		$1mm$ & 35.0713260547 & 46.20754 & 0.75900 \\
+		$0.1mm$ & 4210.6627108377 & 4620.75366 & 0.91125\\
+		\hline
+	\end{tabular}
+	
+\end{table}
+
+Em particular, o valor encontrado para $V^*$ numericamente, foi mais próximo da lei de Tate para o bocal com raio $0.1mm$. Isso vem do fato que o ângulo no bocal se aproxima mais de $90^\circ$, o que é assumido na lei de Tate. De fato, definimos o fator de correção $\Psi$ tal que
+\begin{equation}
+	V^* = \frac{2 \pi}{B} \Psi \implies \Psi = \frac{V^*B}{2\pi} = \frac{V^*}{V^*_{Tate}}
+\end{equation}
+
+Sabendo que $V^*$ satisfaz o balanço de forças da equação \ref{eq:forces}, obtemos que:
+\begin{equation}
+	\Psi = \sin(\theta_L) - \frac{A^* - Bd^*}{2}
+	\label{eq:correction}
+\end{equation}
+De fato, calculando o valor do fator de correção pela equação \ref{eq:correction}, os valores encontrados para os bocais com raio $1mm$ e $0.1mm$ respectivamente foram $\Psi = 0.75906$ e $\Psi = 0.91123$, valores muito próximos de $V^* / V^*_{Tate}$.
+
+Podemos além disso, relacionar esse comportamento com o comprimento capilar $\ell_c = \sqrt{\frac{\gamma}{\Delta \rho g}} \approx  0.002712 m = 2.712 mm$. Para escalas de tamanho menores que o tamanho capilar, a tensão superficial domina nobalanço de forças. Em escalas maiores, a força da gravidade domina. No caso do bocal de $0.1mm$ de raio, temos uma escala bem menor que o tamanho capilar, o que significa que a gota pode ter raio consideravelmente maior do que o raio do bocal. Isso faz com que a gota de volume máximo crie um pescoço razoavelmente grande (o que faz sentido fisicamente, pois estamos numa situação próxima ao desprendimento da gota), tornando o ângulo de incidência mais próximo de $90^\circ$.
+
+
+\subsection{Análise do diagrama AxV}
+Retornando para o diagrama AxV da figuras \ref{fig:AxV_pendant_1.0mm} e \ref{fig:AxV_pendant_0.1mm}, podemos ver que o diagrama possui diversos ramos. Como veremos posteriormente, $A$ representa um multiplicador de Lagrange para uma restrição de volume. De acordo com o resultado de Maddocks, num diagrama de restrição x multiplicador, a estabilidade pode apenas mudar nas dobras. Identificando o ramo que se liga com a origem como o estável, todos os outros ramos são instáveis.
+
+Fisicamente, quando o volume ultrapassa $V^*$, teríamos o desprendimento da gota. O fato de não encontrarmos numericamente gotas com volume maior vem da constatação de estarmos assumindo equilíbrio estático do líquido na nossa formulação.
+
+Um ponto importante do diagrama é que ele determina uma pressão $A^{**}$ tal que, para toda pressão acima de $A^{**}$, as gotas encontradas são não físicas. Para valores abaixo de $A^{**}$, no caso do bocal com raio $1mm$, encontramos no máximo 3 gotas, sendo as duas primeiras (quanto há mais de duas) estáveis. Para o bocal de $0.1mm$, várias gotas podem ser encontradas, sendo sempre no máximo 2 gotas estáveis.
+
+\subsection{Diagrama dxV}
+O diagrama dxV apresenta a altura da gota com relação ao seu volume, como pode servisto na figura \ref{fig:dxV}. Notamos que, para o ramo estável, a altura é monótona com relação ao volume. Nos ramos instáveis, a altura pode ser qualquer com relação ao volume, o que significa que, em média, os valores dos raios da gota são menores.
+
+\begin{figure}[!h]
+        \centering
+        \begin{subfigure}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth]{pendant_Vxd_1mm.png}
+            \caption{Diagrama dxV para a gota com bocal de raio $1mm$}
+			\label{fig:dxV1mm}
+        \end{subfigure}
+        \quad
+        \begin{subfigure}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth]{pendant_Vxd_0.1mm.png}
+            \caption{Diagrama dxV para a gota com bocal de raio $0.1mm$}
+			\label{fig:dxV0.1mm}
+        \end{subfigure}
+		\caption{Diagramas dxV}
+		\label{fig:dxV}
+\end{figure}
+
+
+\FloatBarrier
+\subsection{Gotas com frações do volume máximo}
+Na figura \ref{fig:V3} são mostradas as gotas com volumes $V^*$, $2V^*/3$ e $V^*/3$.
+
+\begin{figure}[!h]
+        \centering
+        \begin{subfigure}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth]{pendant_shapes_1mm.png}
+            \caption{Gotas com bocal de raio $1mm$}
+			\label{fig:V3_1mm}
+        \end{subfigure}
+        \quad
+        \begin{subfigure}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth]{pendant_shapes_0.1mm.png}
+            \caption{Gotas com bocal de raio $0.1mm$}
+			\label{fig:V3_0.1mm}
+        \end{subfigure}
+		\caption{Gotas com frações do volume máximo}
+		\label{fig:V3}
+\end{figure}
+
+Vemos que, conforme o volume da gota cresce, ela vai perdendo sua semelhança com uma esfera e cria-se um pescoço próximo ao bocal, devido à massa acrescentada. Como há a criação desse pescoço, o ângulo de incidência no bocal vai crescendo até ficar próximo de $90^\circ$, como prevê a lei de Tate. Comparando as gotas criadas pelos bocais diferentes, é possível notar que, com o bocal menor, as gotas são proporcionalmente maiores (com relação ao bocal), como discutido na seção \ref{sec:big_V}.
+
+
+\section{Gota apoiada}
+Todos as gotas encontradas utilizaram parâmetros $ds = 0.001$ e $max_s = 10\pi$. Foi utilizado o arquivo \texttt{sessile\_work.py}, gerado parcialmente por inteligência artificial e baseado no script em \texttt{sessile.py}, para gerar os resltados dessa seção.
+
+Definimos, para uma gota apoiada, $\theta_c$, $R$ e $h$ como o ângulo de contato, o raio no ponto de contato e a altura da gota, respectivamente. Note que, agora utilizamos $L$ como o comprimento capilar $\ell_c$, já que não temos outro bom parâmetro. Com isso, o número de Bond acaba por ser $B=1$ e a expressão para o ângulo no PVI é 
+\begin{equation}
+	\theta' = A + z - \frac{\sin \theta}{r}
+	\label{eq:theta_line}
+\end{equation}
+Note que, quando $A$ é muito grande, ele domina a equação da derivada de $\theta$ e podemos aproximar a expressão por $\theta' = A$, ou seja, $\theta(s)$ é linear e a forma da gota deve se aproximar de uma esfera. Fazendo essa aproximação, devemos ter:
+\begin{equation}
+	R_{\mathrm{peq}} = \frac{2}{A} \sin \theta_c \qquad h_{\mathrm{peq}} = \frac{2}{A}(1 -\cos \theta_c)
+\end{equation}
+Por outro lado, quando fazemos $A \to 0^+$, aproximamos a gota de uma grande poça, com altura
+\begin{equation}
+	h_\infty = 2 \ell_c \sin\frac{\theta_c}{2}
+\end{equation}
+
+Neste trabalho, foi usado $A \in \{ 0.01, 0.15, 0.6, 1.5, 4.0, 100.0 \}$ como pressão no ápice. Os resultados podem ser vistos nas tabelas \ref{tab:theta_60} e \ref{tab:theta_120} e na figura \ref{fig:sessile_plots}.
+
+
+\begin{table}[H]
+    \centering
+    \caption{Resultados para $\theta_c = 60^\circ$.}
+    \label{tab:theta_60}
+    \begin{tabular}{cccccc}
+        \hline
+        $A$ & $R$ & $R_{\mathrm{peq}}$ &
+        $h$ & $h_{\mathrm{peq}}$ & $V$ \\
+        \hline
+        100.00 & 0.0173 & 0.0173 & 0.0100 & 0.0100 & 0.0000 \\
+          4.00 & 0.4219 & 0.4330 & 0.2390 & 0.2500 & 0.0745 \\
+          1.50 & 1.0023 & 1.1547 & 0.5251 & 0.6667 & 0.9374 \\
+          0.60 & 1.8526 & 2.8868 & 0.8121 & 1.6667 & 5.1447 \\
+          0.15 & 3.3544 & 11.5470 & 1.0274 & 6.6667 & 23.3670 \\
+          0.01 & 6.3055 & 173.2051 & 1.0728 & 100.0000 & 100.9458 \\
+        \hline
+    \end{tabular}
+
+    \vspace{0.2cm}
+    \small Limite de poça infinita (gota grande):
+    $h_{\infty} = 1.0000$.
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Resultados para $\theta_c = 120^\circ$.}
+    \label{tab:theta_120}
+    \begin{tabular}{cccccc}
+        \hline
+        $A$ & $R$ & $R_{\mathrm{peq}}$ &
+        $h$ & $h_{\mathrm{peq}}$ & $V$ \\
+        \hline
+        100.00 & 0.0173 & 0.0173 & 0.0300 & 0.0300 & 0.0000 \\
+          4.00 & 0.4288 & 0.4330 & 0.6585 & 0.7500 & 0.3576 \\
+          1.50 & 1.0306 & 1.1547 & 1.2023 & 2.0000 & 3.4092 \\
+          0.60 & 1.8933 & 2.8868 & 1.5791 & 5.0000 & 14.2369 \\
+          0.15 & 3.3965 & 11.5470 & 1.8036 & 20.0000 & 52.3214 \\
+          0.01 & 6.3453 & 173.2051 & 1.8339 & 300.0000 & 198.7068 \\
+        \hline
+    \end{tabular}
+
+    \vspace{0.2cm}
+    \small Limite de poça infinita (gota grande):
+    $h_{\infty} = 1.7321$.
+\end{table}
+
+\begin{figure}[!h]
+        \centering
+        \begin{subfigure}[b]{\textwidth}
+            \includegraphics[width=\textwidth, trim={0cm 2.5cm 0cm 2.5cm}, clip]{sessile_drops_theta_60.png}
+            \caption{Gotas apoiadas com $\theta_c = 60^\circ$}
+			\label{fig:sessile_60}
+        \end{subfigure}
+        \quad
+        \begin{subfigure}[b]{\textwidth}
+            \includegraphics[width=\textwidth, trim={0cm 2.5cm 0cm 2.5cm}, clip]{sessile_drops_theta_120.png}
+            \caption{Gotas apoiadas com $\theta_c = 120^\circ$}
+			\label{fig:sessile_120}
+        \end{subfigure}
+		\caption{Gotas apoiadas}
+		\label{fig:sessile_plots}
+\end{figure}
+
+
+Vemos que, conforme diminuímos $A$, o valor de $h$ chega em $h_\infty$ e passa um pouco. Ao aumentarmos $A$, os valores de $h$ e $R$ se aproximam de $h_{\mathrm{peq}}$ e $R_\mathrm{peq}$, o que confirma as espectativas.
+
+O $\theta_c$ impacta principalmente no volume da gota. Note que o traço das gotas encontradas para $\theta_c = 120^\circ$ contém o traço das curvas com $\theta_c = 60^\circ$. Elas são uma continuação da gota. Em geral, quanto maior o ângulo de incidência, considerando todos os outros parâmetros iguais, maior será o volume.
+
+Ao contrário da gota pendente, não há um volume máximo para a gota apoiada. Isso se deve ao fato de que, se quisermos adicionar mais volume, fisicamente, apenas ocupará mais área do substrato sólido. Matematicamente, na formulação de PVI, quando fazemos $A \to 0^+$, $\theta$ cresce devagar com relação à $r$, logo, desprezamos o termo $\frac{\sin \theta}{r}$ na expressão \ref{eq:theta_line}. Com isso, conforme diminuímos $A$, $\theta$ fica menor que $90^\circ$ por mais tempo, crescendo o maior raio da gota.
+
+
+
+\section{Gota pendente por minimização de energia}
+Nesta seção foi utilizado o código \texttt{optm.py}, gerado parcialmente por inteligência artificial, baseado no código \texttt{comparison.py}
+
+
+\subsection{Convergência}
+O problema da gota pode ser reformulado como um problema de minimização, onde a função custo é a energia potencial associada ao formato da gota. Essa energia potencial é composta pela energia superficial e pela energia potencial gravitacional. Incluímos também uma restrição no volume e restrições para deixar o problema bem posto, como por exemplo, exigir que, no método das espinhas, não seja possível um dos pontos ultrapassar o centro.
+
+Para o bocal com raio de $1mm$, foi testada a convergência dessa formulação com relação à formulação anterior, aumentando o número $n$ de variáveis de decisão, nos casos em que calculamos o formato das gotas com $V^*/3$ e $2V^*/3$. Os parâmetros testados foram a altura das gotas e o multiplicador de Lagrange $\hat{\lambda}$ associado à restrição de volume. Nas formulação de PVI, esse multiplicador é dado por $\hat{\lambda} = \frac{A - Bd}{\pi}$. Vemos os resultados nas tabelas \ref{tab:convergencia_v3} e \ref{tab:convergencia_2v3} e na figura \ref{fig:EDO_min}.
+
+\begin{table}[H]
+    \centering
+    \caption{Convergência para $V^*/3$, com $V = 11.6905$.}
+    \label{tab:convergencia_v3}
+    \begin{tabular}{ccccccc}
+        \hline
+        $n$ & $d$ (EDO) & $d$ (Min) & $|d-d_{\mathrm{EDO}}|$ &
+        $\lambda$ (EDO) & $\lambda$ (Min) &
+        $|\lambda-\lambda_{\mathrm{EDO}}|$ \\
+        \hline
+         8 & 2.62774 & 2.68977 & 0.0620327 &
+        0.36789 & 0.36951 & 0.00161291 \\
+
+        16 & 2.62774 & 2.64540 & 0.0176578 &
+        0.36789 & 0.36831 & 0.00041675 \\
+
+        32 & 2.62774 & 2.63274 & 0.00499684 &
+        0.36789 & 0.36800 & 0.000105362 \\
+
+        64 & 2.62774 & 2.62914 & 0.00140103 &
+        0.36789 & 0.36792 & $2.62716 \times 10^{-5}$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\begin{table}[H]
+    \centering
+    \caption{Convergência para $2V^*/3$, com $V = 23.3809$.}
+    \label{tab:convergencia_2v3}
+    \begin{tabular}{ccccccc}
+        \hline
+        $n$ & $d$ (EDO) & $d$ (Min) & $|d-d_{\mathrm{EDO}}|$ &
+        $\lambda$ (EDO) & $\lambda$ (Min) &
+        $|\lambda-\lambda_{\mathrm{EDO}}|$ \\
+        \hline
+         8 & 3.79457 & 3.87948 & 0.0849094 &
+        0.24533 & 0.24772 & 0.00238986 \\
+
+        16 & 3.79457 & 3.81972 & 0.0251446 &
+        0.24533 & 0.24598 & 0.000653133 \\
+
+        32 & 3.79457 & 3.80201 & 0.00743811 &
+        0.24533 & 0.24550 & 0.000168029 \\
+
+        64 & 3.79457 & 3.79674 & 0.00217204 &
+        0.24533 & 0.24537 & $4.19829 \times 10^{-5}$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{optm_comparison_V1_V2.png}
+    \caption{Comparação entre as gotas com as formulações diferentes}
+    \label{fig:EDO_min}
+\end{figure}
+
+Dobrando o $n$, os fatores de convergência para $d$ e $\hat{\lambda}$ foram aproximadamente $3.4$ e $3.9$ respectivamente, caracterizando uma convergência superlinear no número de variáveis de decisão.
+
+\subsection{Significado do multiplicador de Lagrange}
+Ao expandir a forma variacional usada na minimização com as equações de Euler-Lagrange, recuperamos a equação de Young-Laplace:
+\begin{equation}
+    \gamma \kappa = \lambda - \Delta \rho g z = \Delta p
+\end{equation}
+
+Quando $z=0$, temos então $\lambda = \Delta p$, ou seja, o multiplicador de Lagrange é o salto de pressão no plano da agulha. Recuperamos a equação utilizada para $\hat{\lambda}$ ao considerar $z=-d$ e adimensionalizando a equação.
+
+\subsection{Volume final do otimizador}
+Aumentando o volume aos poucos até chegar em $V^*$, vemos alguns comportamentos interessantes. O primeiro é que o volume máximo encontrado pelo otimizador é maior do que o encontrado pelo PVI. Aumentando o volume em 0.05 após o volume adimensional de 35 para o otimizador, o método convergiu até $V^* = 35.25$, enquanto este valor é de $V^* = 35.07136$ para o PVI. Isto pode ser visto na figura \ref{fig:v_star_cont}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{optm_continuation_Vstar.png}
+    \caption{Continuação da otimização após $V^*$}
+    \label{fig:v_star_cont}
+\end{figure}
+
+O segundo fato interessante é que o otimizador encontra apenas equilíbrios estáveis. Isto ocorre pois o otimizador termina suas iterações apenas em mínimos locais e, pontos de equilíbrios instáveis são pontos de sela.
+
+\FloatBarrier
+\subsection{Restrições adicionais}
+Algo que podemos fazer com a formulação variacional que não podíamos fazer com a formulação de PVi é impor restrições axissimétricas. Essas restrições podem represetar, por exemplo, uma parede ou um tubo. Impondo as restrições $r \le 1.5$ e $z \ge -3.2$, vemos os resultados na tabela \ref{tab:efeito_obstaculos} e na figura \ref{fig:obstaculos}. 
+
+\begin{table}[H]
+    \centering
+    \caption{Efeito dos obstáculos para $V = 2V^*/3 = 23.38091$.}
+    \label{tab:efeito_obstaculos}
+    \begin{tabular}{lccc}
+        \hline
+        \textbf{Configuração} & $r_{\max}$ & $z_{\min}$ & $\hat{\lambda}$ \\
+        \hline
+        Gota livre       & 1.6601 & -3.8020 & 0.24550 \\
+        Tubo ($r \leq 1.5$) & 1.5000 & -4.2420 & 0.23331 \\
+        Piso ($z \geq -3.2$) & 1.7668 & -3.2000 & 0.27564 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{optm_obstacles_2Vstar3.png}
+    \caption{Plot das gotas com obstáculos ($n=32$)}
+    \label{fig:obstaculos}
+\end{figure}
+
+Note que ao limitar o raio, $\hat{\lambda}$ diminuiu, enquanto, ao limitar a altura, o multiplicador de Lagrange aumentou. Isso se deve ao fato de que, ao coloar um piso, há uma força de sustentação sendo aplicada à gota, o que aumenta a pressão no ápice da gota e consequentemente, no plano do bocal. Por outro lado, quando limitamos o raio, a gota pressiona a parede e parte do seu peso é sustentada pela força horizontal de reação.
+
 \end{document}

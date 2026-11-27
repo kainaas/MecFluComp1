@@ -55,6 +55,8 @@ def find_droplet_optimization(
         constraints = []
     else:
         constraints = list(constraints)
+    
+    
     def volume(h):
         return np.pi * (
             h + 2/3 * (
@@ -137,6 +139,8 @@ def find_droplet_optimization(
         print("Gradient norm:", np.linalg.norm(res.jac))
 
 
+    if not res.success:
+        raise ValueError("Didn't converge to a solution")
     res_points, N = deform_droplet(res.x, Lpoints0, center)
     r = np.flip(res_points[0,:])
     z = np.flip(res_points[1,:]) - res_points[1,-1]
@@ -158,7 +162,7 @@ def find_droplet_optimization(
 
         return np.dot(grad_V, grad_E) / denominator
 
-    return Droplet(r, z, droplet_Volume, None, a, adimensional=True), compute_lambda(res.x)
+    return Droplet(r, z, droplet_Volume, None, a, None, adimensional=True), compute_lambda(res.x)
 
 
 

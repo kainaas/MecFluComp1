@@ -158,7 +158,8 @@ print("2. AUMENTO GRADUAL DO VOLUME: LIMITE DE ESTABILIDADE vs V*")
 print("="*80)
 
 # Varredura de volume em passos finos partindo de ramo estável
-V_sweep = np.linspace(15.0, 36.0, 43)
+V_sweep = np.linspace(15.0, 35.0, 41)
+V_sweep = np.append(V_sweep, np.linspace(35.0, 36.0, 21)[1:])
 V_conv = []
 lambda_conv = []
 d_conv = []
@@ -173,7 +174,7 @@ for V_val in V_sweep:
         h_cur = drop_cur.get_height()
         
         # Testar se a solução pertence ao ramo físico estável (altura suave e d < 7)
-        if h_cur < 6.5 and lamb_cur > 0.10:
+        if h_cur < 5.5 and lamb_cur > 0.10:
             V_conv.append(V_val)
             lambda_conv.append(lamb_cur)
             d_conv.append(h_cur)
@@ -302,7 +303,7 @@ def solve_droplet_with_custom_constraint(
     grad_V = approx_derivative(v, res.x).ravel()[1:]
     lamb = np.dot(grad_V, grad_E) / np.dot(grad_V, grad_V)
     
-    drop = Droplet(r, z, V_val, None, a, adimensional=True)
+    drop = Droplet(r, z, V_val, None, a, None, adimensional=True)
     return drop, lamb, res
 
 print(f"\n>>> Resolvendo gota para V = 2V*/3 ({V2:.4f}) nas 3 configurações ...")
