@@ -24,7 +24,6 @@
 \usepackage{float}
 \usepackage{caption}
 \usepackage{subcaption}
-\usepackage{hyperref}
 \usepackage{placeins}
 \usepackage{hyperref}
 \usepackage[backend=biber, style=numeric]{biblatex}
@@ -49,7 +48,7 @@
 \section{Introdução}
 Uma gota pendurada na ponta de uma agulha assume a forma que equilibra a tensão superficial, que tende a reduzir a área da interface, e a gravidade, que puxa o líquido para baixo. Essa forma é tão sensível às propriedades do líquido que a sua medição é a base da tensiometria de gota pendente, uma das técnicas mais usadas para determinar a tensão superficial: fotografa-se a gota e ajusta-se a tensão superficial até que o perfil teórico coincida com o observado.
 
-Nesse relatório, o problema de encontrar o formato de gotas pendentes foi resolvido utilizando duas modelagens diferente. A primeira consiste em transformar o problema em uma Equação Diferencial Ordinária (EDO) e resolvê-la utilizando algum método de integração de Problemas de Valor Inicial (PVI). A segunda formula, com bases físicas, um problema de otimização que retorna o formato da gota. A gota apoiada foi resolvida apenas utilizando a modelagem de EDOs.
+Nesse relatório, o problema de encontrar o formato de gotas pendentes foi resolvido utilizando duas modelagens diferentes. A primeira consiste em transformar o problema em um sistema de Equações Diferenciais Ordinárias (EDOs) e resolvê-lo utilizando um método de integração de Problemas de Valor Inicial (PVIs). A segunda formula, com bases físicas, um problema de otimização (minimização da energia potencial) que retorna o formato da gota. A gota apoiada foi resolvida apenas utilizando a modelagem por EDOs.
 
 
 \section{Parâmetros utilizados}
@@ -84,7 +83,7 @@ Note que a gota satisfaz o balanço de forças:
 	\frac{VB}{2\pi} = \sin(\theta_L) - \frac{A - Bd}{2}
 	\label{eq:forces}
 \end{equation}
-em que $d$ é a altura da gota e $A$ é o parâmetro adimensional relacionado com a pressão no ápice da gota. Substituindo valores, vemos que $A = 2$ e, com esse parâmetro definido, podemos aplicar a formulação de EDO verificar a corretude da implementação. Os resultados da tabela \ref{tab:teste_erros} foram obtidos usando o códico \texttt{consistency.py} que utiliza $s_{max} = \pi$ e $ds = 0.001$, que são os valores máximos e o passo de comprimento de arco respectivamente. Além disso, em todos os PVIs desse relatório, foi utilizado o método Runge-Kutta 4 clássico (RK4), um método explícito de ordem $O(h^4)$.
+em que $d$ é a altura da gota e $A$ é o parâmetro adimensional relacionado com a pressão no ápice da gota. Substituindo valores, vemos que $A = 2$ e, com esse parâmetro definido, podemos aplicar a formulação de EDO e verificar a corretude da implementação. Os resultados da tabela \ref{tab:teste_erros} foram obtidos usando o código \texttt{consistency.py}, que utiliza $s_{\max} = \pi$ e $ds = 0.001$, que são o comprimento de arco máximo e o passo de integração, respectivamente. Além disso, em todos os PVIs desse relatório, foi utilizado o método de Runge-Kutta clássico de 4ª ordem (RK4), um método explícito de ordem $\mathcal{O}(h^4)$.
 
 \begin{table}[H]
 	\centering
@@ -117,7 +116,7 @@ A comparação pode ser feita também qualitativamente pelas figuras \ref{fig:co
             \caption{Comparação entre a gota apoiada calculada com $B = 0$ e a esfera}
 			\label{fig:consistency_sessile}
         \end{subfigure}
-		\caption{}
+		\caption{Testes de consistência sem gravidade ($B=0, A=2$).}
 \end{figure}
 
 
@@ -126,12 +125,12 @@ A comparação pode ser feita também qualitativamente pelas figuras \ref{fig:co
 \section{Gota pendente por EDO}
 Para esta seção, foi utilizado o código \texttt{pendant\_work.py}, gerado por inteligência artificial, baseado no arquivo escrito manualmente \texttt{pendant.py}.
 
-Para o caso com bocal com raio de $1mm$, foi usado um passo de $ds = 0.002$ e $max_s = 4\pi$ para todos os procedimentos dessa seção. Para o com raio $0.1mm$, foi usado $ds = 0.0001$, $max_s = 12\pi$ (valores menores de $max_s$ não alcançavam gotas com volumes grandes) e tolerância de $10^{-10}$ para o método de shooting. 
+Para o caso com bocal de raio $1\,\text{mm}$, foi usado um passo $ds = 0.002$ e $s_{\max} = 4\pi$ para todos os procedimentos dessa seção. Para o bocal de raio $0.1\,\text{mm}$, foi usado $ds = 0.0001$, $s_{\max} = 12\pi$ (valores menores de $s_{\max}$ não alcançavam gotas com volumes grandes) e tolerância de $10^{-10}$ para o método de \textit{shooting}. 
 
 \subsection{Gota de maior volume}
 \label{sec:big_V}
 
-Para encontrar a gota de volume máximo, podemos primeiro analisar o diagrama de pressão x volume, visto nas figuras \ref{fig:AxV_pendant_1.0mm} e \ref{fig:AxV_pendant_0.1mm}. Ambos os gráficos foram gerados com 500 pontos de A espaçados igualmentes no intervalo $[0.15; 3]$.
+Para encontrar a gota de volume máximo, podemos primeiro analisar o diagrama de pressão $\times$ volume, visto nas figuras \ref{fig:AxV_pendant_1.0mm} e \ref{fig:AxV_pendant_0.1mm}. Ambos os gráficos foram gerados com 500 pontos de $A$ espaçados igualmente no intervalo $[0.15; 3]$.
 
 \begin{figure}[!h]
         \centering
@@ -148,7 +147,7 @@ Para encontrar a gota de volume máximo, podemos primeiro analisar o diagrama de
         \end{subfigure}
 \end{figure}
 
-Podemos ver que, próximo ao pico de volume, podemos considerar $V$ como uma função de $A$ localmente, com um único máximo. Além disso, existe um intervalo de valores de $A$ tal que apenas esses valores próximos são encontrados pelo procedimento de resolver o PVI. Com isso, é possível realizar uma busca ternária para encontrar quem é esse máximo, com precisão arbitrátria e consequentemente as gotas de volume máximo, assim como suas características, explicitadas na tabela \ref{tab:V*}. Os parâmetros utilizados para o cálculo foram os mesmos dos utilizados para fazer o diagrama VxA.
+Podemos ver que, próximo ao pico de volume, podemos considerar $V$ como uma função de $A$ localmente, com um único máximo. Além disso, existe um intervalo de valores de $A$ tal que apenas esses valores próximos são encontrados pelo procedimento de resolver o PVI. Com isso, é possível realizar uma busca ternária para encontrar esse máximo com precisão arbitrária e, consequentemente, as gotas de volume máximo, assim como suas características, explicitadas na tabela \ref{tab:V*}. Os parâmetros utilizados para o cálculo foram os mesmos usados para construir o diagrama $A \times V$.
 
 
 \begin{table}
@@ -168,7 +167,7 @@ Podemos ver que, próximo ao pico de volume, podemos considerar $V$ como uma fun
 	
 \end{table}
 
-A lei de Tate fornece uma estimativa do volume máximo de uma gota, assumindo que a força peso da gota é igual a tensão superficial máxima no bocal, situação que ocorre quando $\theta_L = 90^\circ = \frac{\pi}{2} \text{ } rad \approx 1.5707963268 \text{ } rad$. Com isso, a lei de Tate nos dá a seguinte equação para o volume máximo adimensional:
+A lei de Tate fornece uma estimativa do volume máximo de uma gota, assumindo que a força peso da gota é igual à tensão superficial máxima no bocal, situação que ocorre quando $\theta_L = 90^\circ = \frac{\pi}{2}\ \text{rad} \approx 1.5707963268\ \text{rad}$ e desprezando a contribuição da pressão hidrostática no bocal. Com isso, a lei de Tate nos dá a seguinte equação para o volume máximo adimensional:
 \begin{equation}
 	V^*_{Tate} = \frac{2\pi}{B}
 \end{equation}
@@ -188,7 +187,7 @@ Aplicando essa fórmula para os raios que estão sendo estudados, obtemos:
 	
 \end{table}
 
-Em particular, o valor encontrado para $V^*$ numericamente, foi mais próximo da lei de Tate para o bocal com raio $0.1mm$. Isso vem do fato que o ângulo no bocal se aproxima mais de $90^\circ$, o que é assumido na lei de Tate. De fato, definimos o fator de correção $\Psi$ tal que
+Em particular, o valor encontrado numericamente para $V^*$ foi mais próximo da lei de Tate para o bocal com raio $0.1\,\text{mm}$. Isso vem do fato de que, além de o ângulo no bocal se aproximar mais de $90^\circ$ (como assumido na lei de Tate), o termo de sobrepressão no bocal $(A^* - Bd^*)/2$ torna-se muito menor. De fato, definimos o fator de correção $\Psi$ tal que
 \begin{equation}
 	V^* = \frac{2 \pi}{B} \Psi \implies \Psi = \frac{V^*B}{2\pi} = \frac{V^*}{V^*_{Tate}}
 \end{equation}
@@ -198,20 +197,20 @@ Sabendo que $V^*$ satisfaz o balanço de forças da equação \ref{eq:forces}, o
 	\Psi = \sin(\theta_L) - \frac{A^* - Bd^*}{2}
 	\label{eq:correction}
 \end{equation}
-De fato, calculando o valor do fator de correção pela equação \ref{eq:correction}, os valores encontrados para os bocais com raio $1mm$ e $0.1mm$ respectivamente foram $\Psi = 0.75906$ e $\Psi = 0.91123$, valores muito próximos de $V^* / V^*_{Tate}$.
+De fato, calculando o valor do fator de correção pela equação \ref{eq:correction}, os valores encontrados para os bocais com raio $1\,\text{mm}$ e $0.1\,\text{mm}$, respectivamente, foram $\Psi = 0.75906$ e $\Psi = 0.91123$, valores muito próximos de $V^* / V^*_{Tate}$.
 
-Podemos além disso, relacionar esse comportamento com o comprimento capilar $\ell_c = \sqrt{\frac{\gamma}{\Delta \rho g}} \approx  0.002712 m = 2.712 mm$. Para escalas de tamanho menores que o tamanho capilar, a tensão superficial domina nobalanço de forças. Em escalas maiores, a força da gravidade domina. No caso do bocal de $0.1mm$ de raio, temos uma escala bem menor que o tamanho capilar, o que significa que a gota pode ter raio consideravelmente maior do que o raio do bocal. Isso faz com que a gota de volume máximo crie um pescoço razoavelmente grande (o que faz sentido fisicamente, pois estamos numa situação próxima ao desprendimento da gota), tornando o ângulo de incidência mais próximo de $90^\circ$.
+Podemos, além disso, relacionar esse comportamento com o comprimento capilar $\ell_c = \sqrt{\frac{\gamma}{\Delta \rho g}} \approx  0.002712\,\text{m} = 2.712\,\text{mm}$. Para escalas de tamanho menores que o comprimento capilar, a tensão superficial domina no balanço de forças; em escalas maiores, a força da gravidade domina. No caso do bocal de $0.1\,\text{mm}$ de raio ($a \ll \ell_c$), o número de Bond é muito pequeno ($B \approx 1.36 \times 10^{-3}$), o que permite que a gota cresça até um raio muito maior que o do bocal ($R/a \approx 10$), sustentada por um pescoço estreito junto à agulha. Como o raio da gota é muito maior que $a$, a curvatura no ápice ($A^* \approx 0.209$) e o termo $(A^* - Bd^*)/2$ são pequenos frente à força capilar na agulha, fazendo com que quase todo o peso seja equilibrado pela componente vertical da tensão superficial ($\sin\theta_L \to 1$, isto é, $\theta_L \to 90^\circ$).
 
 
-\subsection{Análise do diagrama AxV}
-Retornando para o diagrama AxV da figuras \ref{fig:AxV_pendant_1.0mm} e \ref{fig:AxV_pendant_0.1mm}, podemos ver que o diagrama possui diversos ramos. Como veremos posteriormente, $A$ representa um multiplicador de Lagrange para uma restrição de volume. De acordo com o resultado de Maddocks, num diagrama de restrição x multiplicador, a estabilidade pode apenas mudar nas dobras. Identificando o ramo que se liga com a origem como o estável, todos os outros ramos são instáveis.
+\subsection{Análise do diagrama $A \times V$}
+Retornando para os diagramas $A \times V$ das figuras \ref{fig:AxV_pendant_1.0mm} e \ref{fig:AxV_pendant_0.1mm}, podemos ver que o diagrama possui diversos ramos. Como veremos posteriormente, $A$ está relacionado a um multiplicador de Lagrange para uma restrição de volume. De acordo com o resultado de Maddocks, num diagrama de restrição $\times$ multiplicador, a estabilidade pode apenas mudar nas dobras verticais (extremos de $V$). Identificando o ramo que se liga com a origem como o estável (que vai de $V=0$ até a dobra em $V^*$), todos os ramos após a dobra em $V^*$ são instáveis.
 
-Fisicamente, quando o volume ultrapassa $V^*$, teríamos o desprendimento da gota. O fato de não encontrarmos numericamente gotas com volume maior vem da constatação de estarmos assumindo equilíbrio estático do líquido na nossa formulação.
+Fisicamente, quando o volume ultrapassa $V^*$, ocorre o desprendimento da gota. O fato de não encontrarmos gotas estáveis com volume maior vem da constatação de estarmos assumindo equilíbrio estático do líquido na nossa formulação. Caso a pressão $A$ fosse controlada em vez do volume, a gota perderia estabilidade já no ponto de pressão máxima ($A^{**} \approx 2.05$), antes mesmo de atingir $V^*$.
 
-Um ponto importante do diagrama é que ele determina uma pressão $A^{**}$ tal que, para toda pressão acima de $A^{**}$, as gotas encontradas são não físicas. Para valores abaixo de $A^{**}$, no caso do bocal com raio $1mm$, encontramos no máximo 3 gotas, sendo as duas primeiras (quanto há mais de duas) estáveis. Para o bocal de $0.1mm$, várias gotas podem ser encontradas, sendo sempre no máximo 2 gotas estáveis.
+Um ponto importante do diagrama é que ele determina uma pressão máxima $A^{**}$ tal que, para toda pressão acima de $A^{**}$, não existem soluções no ramo estável (as gotas encontradas pertencem apenas aos ramos oscilatórios instáveis). Para valores de $A \in (A^*, A^{**})$, existem exatamente duas soluções no ramo estável: a primeira (de menor volume, correspondente à calota inicial antes do máximo de pressão) e a segunda (após o máximo de pressão, no trecho descendente até a dobra em $V^*$). Para $A < A^*$, apenas a primeira interseção (gota pequena) pertence ao ramo estável, embora outras interseções de ramos instáveis possam aparecer dependendo de $s_{\max}$.
 
-\subsection{Diagrama dxV}
-O diagrama dxV apresenta a altura da gota com relação ao seu volume, como pode servisto na figura \ref{fig:dxV}. Notamos que, para o ramo estável, a altura é monótona com relação ao volume. Nos ramos instáveis, a altura pode ser qualquer com relação ao volume, o que significa que, em média, os valores dos raios da gota são menores.
+\subsection{Diagrama $d \times V$}
+O diagrama $d \times V$ apresenta a altura da gota em função do seu volume, como pode ser visto na figura \ref{fig:dxV}. Notamos que, para o ramo estável, a altura é monotonicamente crescente com relação ao volume. Nos ramos instáveis, existem múltiplas alturas distintas para um mesmo volume, correspondentes a perfis mais alongados e com estrangulamentos sucessivos, o que significa que, em média, os valores dos raios da gota são menores.
 
 \begin{figure}[!h]
         \centering
@@ -256,9 +255,9 @@ Vemos que, conforme o volume da gota cresce, ela vai perdendo sua semelhança co
 
 
 \section{Gota apoiada}
-Todos as gotas encontradas utilizaram parâmetros $ds = 0.001$ e $max_s = 10\pi$. Foi utilizado o arquivo \texttt{sessile\_work.py}, gerado parcialmente por inteligência artificial e baseado no script em \texttt{sessile.py}, para gerar os resltados dessa seção.
+Todas as gotas encontradas utilizaram parâmetros $ds = 0.001$ e $s_{\max} = 10\pi$. Foi utilizado o arquivo \texttt{sessile\_work.py}, gerado parcialmente por inteligência artificial e baseado no script em \texttt{sessile.py}, para gerar os resultados dessa seção.
 
-Definimos, para uma gota apoiada, $\theta_c$, $R$ e $h$ como o ângulo de contato, o raio no ponto de contato e a altura da gota, respectivamente. Note que, agora utilizamos $L$ como o comprimento capilar $\ell_c$, já que não temos outro bom parâmetro. Com isso, o número de Bond acaba por ser $B=1$ e a expressão para o ângulo no PVI é 
+Definimos, para uma gota apoiada, $\theta_c$, $R$ e $h$ como o ângulo de contato, o raio no ponto de contato e a altura da gota, respectivamente. Note que agora utilizamos $L = \ell_c$ como o comprimento característico, já que não há outra escala geométrica fixa como o raio do bocal. Com isso, o número de Bond resulta em $B=1$ e a expressão para a derivada do ângulo no PVI é 
 \begin{equation}
 	\theta' = A + z - \frac{\sin \theta}{r}
 	\label{eq:theta_line}
@@ -339,22 +338,22 @@ Neste trabalho, foi usado $A \in \{ 0.01, 0.15, 0.6, 1.5, 4.0, 100.0 \}$ como pr
 \end{figure}
 
 
-Vemos que, conforme diminuímos $A$, o valor de $h$ chega em $h_\infty$ e passa um pouco. Ao aumentarmos $A$, os valores de $h$ e $R$ se aproximam de $h_{\mathrm{peq}}$ e $R_\mathrm{peq}$, o que confirma as espectativas.
+Vemos que, conforme diminuímos $A$, o valor de $h$ se aproxima de $h_\infty$, chegando a ultrapassá-lo ligeiramente para gotas grandes finitas (como em $A = 0.15$ e $A = 0.01$) antes de convergir assintoticamente para $h_\infty$ quando $R \to \infty$ ($A \to 0^+$) — um efeito da curvatura azimutal finita ($1/R$) na borda da gota. Ao aumentarmos $A$, os valores de $h$ e $R$ se aproximam de $h_{\mathrm{peq}}$ e $R_\mathrm{peq}$, o que confirma as expectativas.
 
-O $\theta_c$ impacta principalmente no volume da gota. Note que o traço das gotas encontradas para $\theta_c = 120^\circ$ contém o traço das curvas com $\theta_c = 60^\circ$. Elas são uma continuação da gota. Em geral, quanto maior o ângulo de incidência, considerando todos os outros parâmetros iguais, maior será o volume.
+O $\theta_c$ impacta principalmente no volume e no formato da gota. Note que o traço das gotas encontradas para $\theta_c = 120^\circ$ contém o traço das curvas com $\theta_c = 60^\circ$, pois ambas integram a mesma EDO com condição de parada em $\theta_c$ distinto: elas são uma continuação da mesma curva. Em geral, quanto maior o ângulo de contato, considerando todos os outros parâmetros iguais, maior será o volume.
 
-Ao contrário da gota pendente, não há um volume máximo para a gota apoiada. Isso se deve ao fato de que, se quisermos adicionar mais volume, fisicamente, apenas ocupará mais área do substrato sólido. Matematicamente, na formulação de PVI, quando fazemos $A \to 0^+$, $\theta$ cresce devagar com relação à $r$, logo, desprezamos o termo $\frac{\sin \theta}{r}$ na expressão \ref{eq:theta_line}. Com isso, conforme diminuímos $A$, $\theta$ fica menor que $90^\circ$ por mais tempo, crescendo o maior raio da gota.
+Ao contrário da gota pendente, não há um volume máximo para a gota apoiada. Isso se deve ao fato de que, fisicamente, ao adicionarmos mais volume, o líquido recebe sustentação contínua do substrato sólido horizontal e apenas se espalha ocupando mais área. Matematicamente, na formulação de PVI, quando fazemos $A \to 0^+$, $\theta$ cresce devagar próximo ao ápice enquanto $r$ aumenta, tornando o termo $\frac{\sin \theta}{r}$ pequeno na expressão \ref{eq:theta_line}. Com isso, conforme diminuímos $A$, $\theta$ demora mais para atingir $\theta_c$, permitindo que o raio da gota cresça indefinidamente.
 
 
 
 \section{Gota pendente por minimização de energia}
-Nesta seção foi utilizado o código \texttt{optm.py}, gerado parcialmente por inteligência artificial, baseado no código \texttt{comparison.py}
+Nesta seção foi utilizado o código \texttt{optm.py}, gerado parcialmente por inteligência artificial, baseado no código \texttt{comparison.py}.
 
 
 \subsection{Convergência}
-O problema da gota pode ser reformulado como um problema de minimização, onde a função custo é a energia potencial associada ao formato da gota. Essa energia potencial é composta pela energia superficial e pela energia potencial gravitacional. Incluímos também uma restrição no volume e restrições para deixar o problema bem posto, como por exemplo, exigir que, no método das espinhas, não seja possível um dos pontos ultrapassar o centro.
+O problema da gota pode ser reformulado como um problema de minimização, onde a função custo é a energia potencial associada ao formato da gota. Essa energia potencial é composta pela energia superficial e pela energia potencial gravitacional. Incluímos também uma restrição no volume e restrições para deixar o problema bem posto, como, por exemplo, exigir que, no método das \textit{spines} (parametrização radial em torno de um centro), não seja possível um dos pontos ultrapassar o eixo de simetria.
 
-Para o bocal com raio de $1mm$, foi testada a convergência dessa formulação com relação à formulação anterior, aumentando o número $n$ de variáveis de decisão, nos casos em que calculamos o formato das gotas com $V^*/3$ e $2V^*/3$. Os parâmetros testados foram a altura das gotas e o multiplicador de Lagrange $\hat{\lambda}$ associado à restrição de volume. Nas formulação de PVI, esse multiplicador é dado por $\hat{\lambda} = \frac{A - Bd}{\pi}$. Vemos os resultados nas tabelas \ref{tab:convergencia_v3} e \ref{tab:convergencia_2v3} e na figura \ref{fig:EDO_min}.
+Para o bocal com raio de $1\,\text{mm}$, foi testada a convergência dessa formulação com relação à formulação anterior, aumentando o número $n$ de segmentos (variáveis de decisão), nos casos em que calculamos o formato das gotas com $V^*/3$ e $2V^*/3$. Os parâmetros testados foram a altura das gotas e o multiplicador de Lagrange $\hat{\lambda}$ associado à restrição de volume. Na formulação de PVI, esse multiplicador corresponde a $\hat{\lambda} = \frac{A - Bd}{\pi}$. Vemos os resultados nas tabelas \ref{tab:convergencia_v3} e \ref{tab:convergencia_2v3} e na figura \ref{fig:EDO_min}.
 
 \begin{table}[H]
     \centering
@@ -414,31 +413,31 @@ Para o bocal com raio de $1mm$, foi testada a convergência dessa formulação c
     \label{fig:EDO_min}
 \end{figure}
 
-Dobrando o $n$, os fatores de convergência para $d$ e $\hat{\lambda}$ foram aproximadamente $3.4$ e $3.9$ respectivamente, caracterizando uma convergência superlinear no número de variáveis de decisão.
+Dobrando o $n$, os erros para $d$ e $\hat{\lambda}$ caem por fatores de aproximadamente $3{,}4$ e $3{,}9$, respectivamente, caracterizando uma convergência de segunda ordem ($\mathcal{O}(n^{-2})$) em relação ao refinamento da malha (ou quadrática no tamanho do segmento).
 
 \subsection{Significado do multiplicador de Lagrange}
 Ao expandir a forma variacional usada na minimização com as equações de Euler-Lagrange, recuperamos a equação de Young-Laplace:
 \begin{equation}
-    \gamma \kappa = \lambda - \Delta \rho g z = \Delta p
+    \gamma \kappa = \lambda - \Delta \rho g z = \Delta p(z)
 \end{equation}
 
-Quando $z=0$, temos então $\lambda = \Delta p$, ou seja, o multiplicador de Lagrange é o salto de pressão no plano da agulha. Recuperamos a equação utilizada para $\hat{\lambda}$ ao considerar $z=-d$ e adimensionalizando a equação.
+Quando $z=0$ (plano da agulha), temos $\lambda = \Delta p(0)$, ou seja, o multiplicador de Lagrange representa o salto de pressão capilar/hidrostática no plano da agulha. Como o ápice está em $z=-d$, onde $\Delta p(-d) = p_0$, temos $\lambda = p_0 - \Delta\rho g d$. Adimensionalizando pela escala $\gamma/a$ e levando em conta o fator $\pi$ proveniente da normalização da integral de energia azimutal no código em relação ao volume, recuperamos exatamente a relação $\hat{\lambda} = \frac{A - Bd}{\pi}$.
 
 \subsection{Volume final do otimizador}
-Aumentando o volume aos poucos até chegar em $V^*$, vemos alguns comportamentos interessantes. O primeiro é que o volume máximo encontrado pelo otimizador é maior do que o encontrado pelo PVI. Aumentando o volume em 0.05 após o volume adimensional de 35 para o otimizador, o método convergiu até $V^* = 35.25$, enquanto este valor é de $V^* = 35.07136$ para o PVI. Isto pode ser visto na figura \ref{fig:v_star_cont}.
+Aumentando o volume aos poucos até chegar próximo a $V^*$, vemos alguns comportamentos interessantes. O primeiro é que o volume máximo encontrado pelo otimizador ($V^*_{\mathrm{min}}$) é ligeiramente maior do que o encontrado pelo PVI. Aumentando o volume em passos de $0{,}05$ após o volume adimensional $35$, o método convergiu até $V^*_{\mathrm{min}} = 35{,}25$, enquanto este valor é de $V^* = 35{,}07136$ para o PVI. Essa pequena diferença ocorre porque a discretização por $n=32$ segmentos lineares enrijece ligeiramente o perfil da interface (aproximação em um subespaço de dimensão finita), deslocando a dobra de estabilidade para um volume um pouco superior. Isto pode ser visto na figura \ref{fig:v_star_cont}.
 
 \begin{figure}
     \centering
     \includegraphics[width=\textwidth]{optm_continuation_Vstar.png}
-    \caption{Continuação da otimização após $V^*$}
+    \caption{Continuação da otimização até a perda de estabilidade em $V^*$}
     \label{fig:v_star_cont}
 \end{figure}
 
-O segundo fato interessante é que o otimizador encontra apenas equilíbrios estáveis. Isto ocorre pois o otimizador termina suas iterações apenas em mínimos locais e, pontos de equilíbrios instáveis são pontos de sela.
+O segundo fato interessante é que o otimizador encontra apenas equilíbrios estáveis. Isto ocorre pois o otimizador termina suas iterações apenas em mínimos locais da energia potencial (onde a segunda variação $\delta^2\mathcal{E}$ é positiva definida), enquanto pontos de equilíbrio instáveis (após a dobra em $V^*$) correspondem a pontos de sela.
 
 \FloatBarrier
 \subsection{Restrições adicionais}
-Algo que podemos fazer com a formulação variacional que não podíamos fazer com a formulação de PVi é impor restrições axissimétricas. Essas restrições podem represetar, por exemplo, uma parede ou um tubo. Impondo as restrições $r \le 1.5$ e $z \ge -3.2$, vemos os resultados na tabela \ref{tab:efeito_obstaculos} e na figura \ref{fig:obstaculos}. 
+Algo que podemos fazer diretamente com a formulação variacional que não podíamos fazer com a formulação simples de PVI é impor restrições geométricas axissimétricas. Essas restrições podem representar, por exemplo, um piso horizontal ou um tubo cilíndrico. Impondo as restrições $r \le 1{,}5$ e $z \ge -3{,}2$, vemos os resultados na tabela \ref{tab:efeito_obstaculos} e na figura \ref{fig:obstaculos}. 
 
 \begin{table}[H]
     \centering
@@ -460,10 +459,10 @@ Algo que podemos fazer com a formulação variacional que não podíamos fazer c
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth]{optm_obstacles_2Vstar3.png}
-    \caption{Plot das gotas com obstáculos ($n=32$)}
+    \caption{Perfis das gotas com obstáculos ($n=32$).}
     \label{fig:obstaculos}
 \end{figure}
 
-Note que ao limitar o raio, $\hat{\lambda}$ diminuiu, enquanto, ao limitar a altura, o multiplicador de Lagrange aumentou. Isso se deve ao fato de que, ao coloar um piso, há uma força de sustentação sendo aplicada à gota, o que aumenta a pressão no ápice da gota e consequentemente, no plano do bocal. Por outro lado, quando limitamos o raio, a gota pressiona a parede e parte do seu peso é sustentada pela força horizontal de reação.
+Note que, ao limitar o raio ($r \leq 1{,}5$), $\hat{\lambda}$ diminuiu, enquanto, ao limitar a altura ($z \geq -3{,}2$), o multiplicador de Lagrange aumentou. Isso ocorre porque, ao colocar um piso horizontal, a reação normal vertical do solo sustenta parte do peso e comprime a gota, achatando-a ($d$ diminui de $3{,}80$ para $3{,}20$) e aumentando a curvatura lateral e a pressão interna no plano do bocal. Por outro lado, ao limitar o raio com um tubo sem atrito, a reação da parede é puramente horizontal e não sustenta peso vertical; entretanto, para acomodar o mesmo volume, a gota é forçada a se alongar verticalmente para baixo ($z_{\min}$ passa de $-3{,}80$ para $-4{,}24$). Com a elevação de $d$ e o aumento do raio de curvatura na região encostada ao tubo (onde $\theta = 90^\circ$ verticalmente na parede), o salto de pressão hidrostática no plano do bocal ($\hat{\lambda} = (A - Bd)/\pi$) reduz-se para $0{,}23331$.
 
 \end{document}
