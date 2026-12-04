@@ -1,6 +1,27 @@
 from network import *
 from Darcy_friction_factor import *
 
+import numpy as np
+import matplotlib.pyplot as plt
+
+pos = {
+    1:  (1.2, 3.0),
+    2:  (1.2, 1.5),
+    3:  (1.2, 0.0),
+    4:  (2.8, 3.0),
+    5:  (2.8, 1.5),
+    6:  (2.8, 0.0),
+    7:  (4.3, 3.0),
+    8:  (4.3, 1.5),
+    9:  (4.3, 0.0),
+    10: (6.1, 3.0),
+    11: (6.1, 1.5),
+    12: (6.1, 0.0),
+    13: (0.0, 1.5),   # Reservatório esquerdo (ligado ao nó 1 via P1)
+    14: (2.1, 0.55),  # Reservatório central (ligado ao nó 5 via P2)
+    15: (5.2, 1.5),   # Reservatório direito (ligado aos nós 10 e 12)
+}
+
 
 def peak_factor(t: float) -> float:
     hour = 60.0 * 60.0 #seconds
@@ -109,31 +130,77 @@ if __name__ == "__main__":
     net.add_peak_factor(peak_factor)
 
     #Solving static
-    # net.assemble()
-    # q,h,v = net.solve_network()
+    net.assemble()
+    q,h,v = net.solve_network()
 
-    # print("\nFLOW RATES")
-    # for i, qi in enumerate(q, start=1):
-    #     print(f"Edge {i}: {qi:.6f} m³/s = {qi*1000:.3f} L/s")
+    sum_cL = np.sum(net.cL)
 
-    # print("\nHYDRAULIC HEADS")
-    # for i, hi in enumerate(h, start=1):
-    #     print(f"Node {i}: {hi:.4f} m")
+    mass_conservation_nominal = np.sum(v) + sum_cL
+    print("Consevação de massa nominal:",mass_conservation_nominal)
 
-    # print("\nRESERVOIR FLOWS")
-    # for i, vi in enumerate(v, start=1):
-    #     print(f"Reservoir {i}: {vi:.6f} m³/s")
+    print("\nRESERVOIR FLOWS")
+    for i, vi in enumerate(v, start=1):
+        print(f"Reservoir {i}: {vi:.6f} m³/s")
+    plot_network(net, q,h,v, title="Regime nominal da rede", pos=pos, color_by_values=True)
+
+    print("\nHYDRAULIC HEADS")
+    for i, hi in enumerate(h, start=1):
+        print(f"Node {i}: {hi:.6f} m")
+
+    print("\nFLOW")
+    for i, qi in enumerate(q, start=1):
+        print(f"Edge {i}: {qi:.6f} m³/s")
+
 
     T, Q, H, V = net.solve_dynamic(300.0, (0.0, 24.0 * 60 * 60))
 
-    plot_network(net, Q[0], H[0], V[0])
-    plot_network(net, Q[-1], H[-1], V[-1])
+    mass_cons_day = [np.sum(V[i]) + sum_cL * peak_factor(T[i]) for i in range(len(V))]
 
-    ATq = np.zeros(net.num_nodes)
+    flow_tank1 = np.array([V[i][0] for i in range(len(V))])
+    flow_tank2 = np.array([V[i][1] for i in range(len(V))])
+    flow_tank3 = np.array([V[i][2] for i in range(len(V))])
 
-    np.add.at(ATq, net.co[:,0], Q[-1])
-    np.add.at(ATq, net.co[:,1], -Q[-1])
-    mass_residue = ATq - net.cL * peak_factor(24.0)
-    mass_residue[net.Ir] -= V[-1]
-    error_mass = np.linalg.norm(mass_residue)
-    print(error_mass)
+
+    head_tank1 = np.array([H[i][12] for i in range(len(H))])
+    head_tank2 = np.array([H[i][13] for i in range(len(H))])
+    head_tank3 = np.array([H[i][14] for i in range(len(H))])
+    
+    demands = np.array([-sum_cL * peak_factor(T[i]) for i in range(len(T))])
+
+    plot_network(net, Q[0], H[0], V[0], title="Operação da rede no começo do dia", pos=pos, color_by_values=True)
+    plot_network(net, Q[-1], H[-1], V[-1], title="Operação da rede no fim do dia", pos=pos, color_by_values=True)
+
+    fig = plt.figure(figsize=(1800, 1000, 'px'))
+    ax = fig.add_subplot(111)
+    
+    ax.plot(np.array(T)/3600.0, mass_cons_day)
+    ax.set_title(r"Erro na conservação de massa ($m^3/s$)")
+    ax.set_ylabel(r"vazões - demandas")
+    ax.set_xlabel("Tempo (horas)")
+
+    fig2 = plt.figure(figsize=(1800, 1000, 'px'))
+    ax2 = fig2.add_subplot(121)
+    ax3 = fig2.add_subplot(122)
+
+    ax2.plot(np.array(T)/3600.0, flow_tank1*1000, label="Vazão no tanque 13")
+    ax2.plot(np.array(T)/3600.0, flow_tank2*1000, label="Vazão no tanque 14")
+    ax2.plot(np.array(T)/3600.0, flow_tank3*1000, label="Vazão no tanque 15")
+    ax2.plot(np.array(T)/3600.0, demands*1000, label="Demandas")
+    ax2.plot([0.0, 24.0], [0.0, 0.0], 'k--')
+    ax2.legend()
+    ax2.set_title(r"Vazões dos tanques e demandas($L/s$)")
+    ax2.set_xlabel("Tempo (horas)")
+    ax2.set_ylabel(r"($L/s$)")
+
+    ax3.plot(np.array(T)/3600.0, head_tank1, label="Head no tanque 13")
+    ax3.plot(np.array(T)/3600.0, head_tank2, label="Head no tanque 14")
+    ax3.plot(np.array(T)/3600.0, head_tank3, label="Head no tanque 15")
+    ax3.legend()
+    ax3.set_title(r"Heads nos tanques ($m$)")
+    ax3.set_xlabel("Tempo (horas)")
+    ax3.set_ylabel(r"heads ($m$)")
+
+
+    plt.show()
+
+    animate_network(net, T, Q, H, V, pos=pos,interval=50, save_path="./imgs/anim.gif")

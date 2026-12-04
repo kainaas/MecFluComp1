@@ -1,0 +1,194 @@
+\documentclass{beamer}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{indentfirst}
+\usepackage{hyperref}
+\usepackage{subcaption}
+\usepackage[backend=biber, style=authoryear]{biblatex}
+
+
+\addbibresource{references.bib}
+\graphicspath{{../../imgs}}
+\usetheme{Berlin}
+
+
+\author{Kainã Alves Tureso}
+\title{Cálculo numérico da rede hidráulica}
+\date{\today}
+\institute{ICMC-USP}
+
+\AtBeginSection[]{
+  \begin{frame}[plain] % [plain] remove cabeçalho e rodapé
+    \sectionpage
+  \end{frame}
+}
+
+
+\begin{document}
+
+\frame{\titlepage}
+\frame{
+    \tableofcontents
+}
+
+\section{Validação do código}
+
+\begin{frame}
+    A implementação foi testada contra a rede dada em \cite{formiga2005otimizacao}, a rede de abastecimento real do bairro do Bessa, na cidade de João Pessoa (PB). Ela apresenta uma topografia plana, ideal para a modelagem feita.
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.6\textwidth]{rede.png}
+        \caption{Rede de abastecimento do bairro do Bessa. Fonte: \cite{formiga2005otimizacao}}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \begin{columns}[c] % [c] vertically centers the content; use [T] for top alignment
+        
+        % Left Column: Text
+        \begin{column}{0.5\textwidth}
+            Em \cite{gomes2009optimal}, são dados os valores de demanda e altura de cada nó, assim como o diâmetro, comprimento e nós que compõe cada conduto. Por fim, apresenta as vazões de solução para esta rede, que será usado como benchmark. Para o caso da altura, foi considerada a média para todos os nós e, o head do reservatório é dado pela diferença entre sua altura real e a média calculada.
+        \end{column}
+        
+        % Right Column: Image
+        \begin{column}{0.5\textwidth}
+            \begin{figure}
+                \centering
+                \includegraphics[width=0.55\textwidth]{tabela_flow.png}
+                \caption{Tabela com as vazões}
+            \end{figure}
+        \end{column}
+        
+    \end{columns}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Resultados}
+    Comparando os valores obtidos de vazão, foi obtido um erro médio de $0.0003028m^3/s$, ou $0.3028L/s$, um valor extremamente baixo, dado o tamanho da rede e as limitações da modelagem. O erro máximo foi de $0.0012975m^3/s = 1.2975L/s$.
+\end{frame}
+
+
+\begin{frame}
+    \frametitle{Resultados}
+    \begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{project2_nominal.png}
+        \caption{Resultados numéricos na rede do bairro do Bessa}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Resultados}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.95\textwidth]{project2_nominal_colors.png}
+        \caption{Resultados numéricos na rede do bairro do Bessa (Cor de acordo com os valores)}
+    \end{figure}
+\end{frame}
+
+\section{Determinação do passo de tempo}
+
+\begin{frame}
+    Para a escolha do passo de tempo, foi considerada uma linearização da Equação Diferencial Algébrica (DAE) assumindo apenas um reservatório. Com isso, teríamos o Problema de Valor Inicial (PVI):
+    \[
+        S(H) \frac{dH}{dt} = -v^R
+    \]
+    Com $S(H) = S$ a área de superfície do tanque constante, $H:\mathbb{R} \to \mathbb{R}$ a função da carga do reservatório e $v^R \in \mathbb{R}$ a vazão do reservatório.
+\end{frame}
+
+\begin{frame}
+    Utilizando o método de Euler explícito para discretização temporal, obtemos
+    \[
+        H^{k+1} = H^{k} - \Delta t \frac{v^R}{S}
+    \]
+    Sabendo que a região de estabilidade desse método é $|1 + z| < 1$, com $z = - \Delta t \frac{v^R}{S}$, temos que, para o método ser estável,
+    \[
+        0 < \Delta t < \frac{2S}{v^R}
+    \]
+
+    Assumindo a vazão como os resultados de uma simulação estática, quando o fator de pico é $1.0$ (média dos fatores de pico não ponderadas) e a carga do reservatório é a inicial, temos que $v^R \in \{ 0.1953; 0.1979; 0.0068 \}$ e, no pior caso, $v^R = 0.1979$.
+\end{frame}
+
+\begin{frame}
+    Como o diâmetro dos reservatórios é $20m$, a área é dada por $100 \pi$. Com isso, obtemos que 
+    \[
+        \Delta t < \frac{200\pi}{0.1979} = 3174.929s
+    \]
+    Apesar disso, simulando a dinâmica da rede das figuras \ref{fig:test_dt1} e \ref{fig:test_dt2}, é possível ver que o erro numérico cresce razoavelmente quando $\Delta t = 1200s$. Considerando o tempo de 1 dia ($86400$ segundos), foi escolhido um passo de tempo de $\Delta t = 300s$, visto que resulta em 288 passos  de tempo (poucos passos) e está bem menor que o tempo em que perdemos estabilidade ou que o erro numérico fica muito grande.
+\end{frame}
+
+\begin{frame}
+    \begin{figure}
+        \centering
+        \begin{subfigure}[b]{0.4\textwidth}
+            \includegraphics[width=\textwidth]{test_dt=30.png}
+            \caption{Resultados com $\Delta t = 30s$}
+            \label{fig:test_dt1}
+        \end{subfigure}
+        \quad
+        \begin{subfigure}[b]{0.4\textwidth}
+            \includegraphics[width=\textwidth]{test_dt=1200.png}
+            \caption{Resultados com $\Delta t = 1200s$}
+            \label{fig:test_dt2}
+        \end{subfigure}
+    \end{figure}
+\end{frame}
+
+
+\section{Resultados}
+
+\begin{frame}
+    \begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{nominal.png}
+        \caption{Caso: Regime nominal}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{nominal_color.png}
+        \caption{Caso: Regime nominal (cor de acordo com valores)}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{operation_day_start_color.png}
+        \caption{Caso: Dia de operação (início)}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{operation_day_end_color.png}
+        \caption{Caso: Dia de operação (fim)}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}
+    \begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{operation_day_stats.png}
+        \caption{Caso: Dia de operação (heads e vazões nos reservatórios)}
+    \end{figure}    
+\end{frame}
+
+\begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{operation_day_error.png}
+        \caption{Caso: Dia de operação (Erros na conservação de massa)}
+    \end{figure}
+
+
+\begin{frame}
+    \frametitle{Bibliografia}
+    \printbibliography
+\end{frame}
+\end{document}
